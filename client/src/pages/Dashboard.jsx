@@ -1,63 +1,74 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { Users, UserPlus } from "lucide-react";
 
-const Dashboard = () => {
+export default function Dashboard() {
   const [totalStudents, setTotalStudents] = useState(0);
+  const [newAdmissions, setNewAdmissions] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchCount = async () => {
+    const fetchStats = async () => {
       try {
-        const res = await axios.get("http://localhost:5000/api/students/count");
-        setTotalStudents(res.data.total);
+        const res1 = await axios.get("http://localhost:5000/api/students/count");
+        setTotalStudents(res1.data.total);
+
+        const res2 = await axios.get("http://localhost:5000/api/students/new");
+        setNewAdmissions(res2.data.newAdmissions);
       } catch (error) {
-        console.error("Error fetching student count:", error);
+        console.error("Error fetching student stats:", error);
       }
     };
-
-    fetchCount();
+    fetchStats();
   }, []);
 
   return (
-    <div style={{ padding: "20px" }}>
-      <h2>📊 Student Dashboard</h2>
+    <div>
+      <h2 className="text-3xl font-bold text-gray-800 mb-8 tracking-tight">
+        📊 Student Dashboard
+      </h2>
 
-      {/* Card for Total Students */}
-      <div
-        style={{
-          background: "#f0f4ff",
-          padding: "30px",
-          borderRadius: "8px",
-          textAlign: "center",
-          marginBottom: "20px",
-          boxShadow: "0 4px 8px rgba(0,0,0,0.1)",
-          maxWidth: "300px",
-        }}
-      >
-        <h3>Total Students</h3>
-        <p style={{ fontSize: "28px", fontWeight: "bold", color: "#333" }}>
-          {totalStudents}
-        </p>
+      {/* Stat cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+        {/* Total Students */}
+        <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 hover:shadow-xl hover:-translate-y-0.5 transition">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-gray-600 text-sm font-medium">Total Students</p>
+              <p className="text-4xl font-extrabold text-indigo-600 mt-2">
+                {totalStudents}
+              </p>
+            </div>
+            <div className="bg-indigo-100 p-4 rounded-2xl">
+              <Users size={40} className="text-indigo-600" />
+            </div>
+          </div>
+        </div>
+
+        {/* New Admissions */}
+        <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 hover:shadow-xl hover:-translate-y-0.5 transition">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-gray-600 text-sm font-medium">New Admissions</p>
+              <p className="text-4xl font-extrabold text-emerald-600 mt-2">
+                {newAdmissions}
+              </p>
+            </div>
+            <div className="bg-emerald-100 p-4 rounded-2xl">
+              <UserPlus size={40} className="text-emerald-600" />
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Button to go to All Students Page */}
+      {/* CTA */}
       <button
         onClick={() => navigate("/students")}
-        style={{
-          padding: "12px 20px",
-          background: "#4f46e5",
-          color: "white",
-          border: "none",
-          borderRadius: "5px",
-          cursor: "pointer",
-          fontSize: "16px",
-        }}
+        className="px-6 py-3 bg-indigo-600 text-white rounded-xl shadow hover:bg-indigo-700 active:scale-[0.98] transition"
       >
         View All Students
       </button>
     </div>
   );
-};
-
-export default Dashboard;
+}
